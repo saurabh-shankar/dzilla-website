@@ -288,6 +288,10 @@
     width: max-content;
     animation: var(--marquee-name, dz-marquee) var(--marquee-duration, 60s) linear infinite;
   }
+  /* Set by <Interactions /> while the marquee is off-screen. */
+  .dz-marquee.dz-offscreen {
+    animation-play-state: paused;
+  }
 
   /* Intro loader is skipped entirely under reduced motion. */
   @media (prefers-reduced-motion: reduce) {

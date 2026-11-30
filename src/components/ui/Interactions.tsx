@@ -57,6 +57,19 @@ export function Interactions() {
     };
   }, []);
 
+  // Marquees only animate while on screen (saves GPU work while scrolling elsewhere).
+  useEffect(() => {
+    if (!("IntersectionObserver" in window)) return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) e.target.classList.toggle("dz-offscreen", !e.isIntersecting);
+      },
+      { rootMargin: "100px 0px" },
+    );
+    document.querySelectorAll(".dz-marquee").forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, [pathname]);
+
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     if (!("IntersectionObserver" in window)) return;

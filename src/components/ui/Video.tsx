@@ -15,7 +15,10 @@ const SOUND_EVENT = "dz:video-sound";
  * especially on phones, so only the most visible few autoplay; the rest
  * hold their poster frame until they are among the most visible.
  */
-type Entry = { v: HTMLVideoElement; ratio: number; manual: () => boolean };
+type Entry = { v: HTMLVideoElement; ratio: number; manual: () => boolean; startTimer?: number };
+/** A video must stay among the most visible this long before it starts, so
+ *  flinging past reels doesn't spin decoders up and down mid-scroll. */
+const START_DELAY_MS = 300;
 const entries = new Set<Entry>();
 let scheduled = false;
 const maxPlaying = () => (window.matchMedia("(pointer: coarse)").matches ? 2 : 3);
@@ -33,9 +36,19 @@ function applyBudget() {
       continue;
     }
     if (allowed.has(e)) {
-      if (e.v.paused) e.v.play().catch(() => {});
-    } else if (!e.v.paused) {
-      e.v.pause();
+      if (e.v.paused && e.startTimer === undefined) {
+        e.startTimer = window.setTimeout(() => {
+          e.startTimer = undefined;
+          if (entries.has(e) && e.ratio >= 0.25 && !e.manual()) e.v.play().catch(() => {});
+          scheduleBudget(); // re-check in case the ranking changed meanwhile
+        }, START_DELAY_MS);
+      }
+    } else {
+      if (e.startTimer !== undefined) {
+        window.clearTimeout(e.startTimer);
+        e.startTimer = undefined;
+      }
+      if (!e.v.paused) e.v.pause();
     }
   }
 }
@@ -155,6 +168,7 @@ export function Video({ video, mobileVideo, title, aspect, lazy = true, soundTog
       near.disconnect();
       visible.disconnect();
       entries.delete(entry);
+      if (entry.startTimer !== undefined) window.clearTimeout(entry.startTimer);
       window.removeEventListener("dz:intro-done", onIntroDone);
       window.removeEventListener(SOUND_EVENT, onOtherSound);
       scheduleBudget();
