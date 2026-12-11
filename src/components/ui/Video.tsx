@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState, type CSSProperties } from "react";
 import { track } from "@/lib/analytics";
+import videoColors from "@/content/video-colors.json";
 
 /** Self-hosted video files live in public/videos (see scripts/encode-videos.sh). */
 export const videoSrc = (name: string) => `/videos/${name}.mp4`;
@@ -87,6 +88,7 @@ type Props = {
  */
 export function Video({ video, mobileVideo, title, aspect, lazy = true, soundToggle = true, play = "visible", afterIntro = false, className = "", style }: Props) {
   const ref = useRef<HTMLVideoElement>(null);
+  const posterRef = useRef<HTMLImageElement>(null);
   const id = useId();
   const [soundOn, setSoundOn] = useState(false);
   const soundOnRef = useRef(false);
@@ -102,6 +104,17 @@ export function Video({ video, mobileVideo, title, aspect, lazy = true, soundTog
       return;
     }
 
+    // While the landing intro plays, warm up everything in the first few
+    // screens so the page is ready the moment the intro fades.
+    const warmUp = () => {
+      if (v.getBoundingClientRect().top > window.innerHeight * 2.5) return;
+      posterRef.current?.setAttribute("loading", "eager");
+      const want = afterIntro || !lazy ? "auto" : "metadata";
+      if (v.preload !== "auto") v.preload = want;
+    };
+    if ((window as Window & { __dzIntroPlaying?: boolean }).__dzIntroPlaying) warmUp();
+    window.addEventListener("dz:intro-playing", warmUp);
+
     // Hover-only cards (marquees): poster until hovered; never on touch screens.
     if (play === "hover") {
       const box = v.parentElement!;
@@ -113,6 +126,7 @@ export function Video({ video, mobileVideo, title, aspect, lazy = true, soundTog
       box.addEventListener("pointerenter", onEnter);
       box.addEventListener("pointerleave", onLeave);
       return () => {
+        window.removeEventListener("dz:intro-playing", warmUp);
         box.removeEventListener("pointerenter", onEnter);
         box.removeEventListener("pointerleave", onLeave);
         v.pause();
@@ -168,10 +182,11 @@ export function Video({ video, mobileVideo, title, aspect, lazy = true, soundTog
       entries.delete(entry);
       if (entry.startTimer !== undefined) window.clearTimeout(entry.startTimer);
       window.removeEventListener("dz:intro-done", onIntroDone);
+      window.removeEventListener("dz:intro-playing", warmUp);
       window.removeEventListener(SOUND_EVENT, onOtherSound);
       scheduleBudget();
     };
-  }, [id, play, afterIntro]);
+  }, [id, play, afterIntro, lazy]);
 
   const toggleSound = () => {
     const v = ref.current;
@@ -190,11 +205,25 @@ export function Video({ video, mobileVideo, title, aspect, lazy = true, soundTog
   };
 
   return (
-    <div className={`dz-embed ${className}`} style={{ aspectRatio: aspect, ...style }}>
+    <div
+      className={`dz-embed ${className}`}
+      style={{ aspectRatio: aspect, backgroundColor: (videoColors as Record<string, string>)[video], ...style }}
+    >
+      {/* Poster as a cover-fitted image behind the video: browsers (Safari
+          especially) don't stretch the native poster, which left black bars. */}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        ref={posterRef}
+        className="dz-poster"
+        src={posterSrc(video)}
+        alt=""
+        aria-hidden
+        loading={lazy ? "lazy" : "eager"}
+        decoding="async"
+      />
       <video
         ref={ref}
         src={mobileVideo ? undefined : videoSrc(video)}
-        poster={posterSrc(video)}
         title={title}
         aria-label={title}
         muted

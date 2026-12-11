@@ -57,7 +57,13 @@ export function IntroLoader({ src }: { src: string }) {
       if (v.currentTime >= FADE_AT_S) return close();
       raf = requestAnimationFrame(watch);
     };
+    let announced = false;
     const onPlaying = () => {
+      if (!announced) {
+        announced = true;
+        (window as Window & { __dzIntroPlaying?: boolean }).__dzIntroPlaying = true;
+        window.dispatchEvent(new Event("dz:intro-playing"));
+      }
       window.clearTimeout(timer);
       const remaining = v ? Math.max(0, FADE_AT_S - v.currentTime) * 1000 : 0;
       timer = window.setTimeout(close, remaining + STALL_GRACE_MS);
