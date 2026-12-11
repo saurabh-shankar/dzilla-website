@@ -2,11 +2,15 @@
 
 import { useEffect, useId, useRef, useState, type CSSProperties } from "react";
 import { track } from "@/lib/analytics";
-import videoColors from "@/content/video-colors.json";
+import manifest from "@/content/video-manifest.json";
 
 /** Self-hosted video files live in public/videos (see scripts/encode-videos.sh). */
-export const videoSrc = (name: string) => `/videos/${name}.mp4`;
-export const posterSrc = (name: string) => `/videos/posters/${name}.jpg`;
+type ManifestEntry = { v: string; pv: string; color: string };
+const info = (name: string): ManifestEntry | undefined => (manifest as Record<string, ManifestEntry>)[name];
+/* URLs carry a content fingerprint (scripts/video-manifest.sh) so a replaced
+   video or poster is fetched fresh instead of served from a 30-day cache. */
+export const videoSrc = (name: string) => `/videos/${name}.mp4${info(name)?.v ? `?v=${info(name)!.v}` : ""}`;
+export const posterSrc = (name: string) => `/videos/posters/${name}.jpg${info(name)?.pv ? `?v=${info(name)!.pv}` : ""}`;
 
 /** Only one video plays with sound at a time. */
 const SOUND_EVENT = "dz:video-sound";
@@ -16,7 +20,7 @@ const SOUND_EVENT = "dz:video-sound";
  * pause. Starts wait for scrolling to settle (START_DELAY_MS) so flinging
  * past reels doesn't spin decoders up and down mid-scroll.
  */
-type Entry = { v: HTMLVideoElement; ratio: number; manual: () => boolean; startTimer?: number };
+type Entry = { v: HTMLVideoElement; ratio: number; manual: () => boolean; startTimer?: number; blocked?: boolean };
 /** A video must stay among the most visible this long before it starts, so
  *  flinging past reels doesn't spin decoders up and down mid-scroll. */
 const START_DELAY_MS = 300;
@@ -38,7 +42,7 @@ function applyBudget() {
       if (e.v.paused && e.startTimer === undefined) {
         e.startTimer = window.setTimeout(() => {
           e.startTimer = undefined;
-          if (entries.has(e) && e.ratio >= 0.25 && !e.manual()) e.v.play().catch(() => {});
+          if (entries.has(e) && e.ratio >= 0.25 && !e.manual()) tryPlay(e);
           scheduleBudget(); // re-check in case the ranking changed meanwhile
         }, START_DELAY_MS);
       }
@@ -50,6 +54,34 @@ function applyBudget() {
       if (!e.v.paused) e.v.pause();
     }
   }
+}
+/*
+ * Some devices block autoplay even when muted (iPhone Low Power Mode, in-app
+ * browsers such as Instagram/WhatsApp, some data-saver modes). There, a
+ * video's play() is refused until the visitor interacts, so the first tap,
+ * click or key press anywhere on the page starts every on-screen video.
+ */
+function tryPlay(e: Entry) {
+  e.v
+    .play()
+    .then(() => {
+      e.blocked = false;
+    })
+    .catch((err: unknown) => {
+      if ((err as { name?: string })?.name === "NotAllowedError") {
+        e.blocked = true;
+        bindUnlock();
+      }
+    });
+}
+let unlockBound = false;
+function bindUnlock() {
+  if (unlockBound) return;
+  unlockBound = true;
+  const unlock = () => {
+    for (const e of entries) if (e.blocked && e.ratio > 0 && !e.manual()) tryPlay(e);
+  };
+  for (const type of ["click", "touchend", "keydown"]) document.addEventListener(type, unlock, { passive: true });
 }
 function scheduleBudget() {
   if (scheduled) return;
@@ -207,7 +239,7 @@ export function Video({ video, mobileVideo, title, aspect, lazy = true, soundTog
   return (
     <div
       className={`dz-embed ${className}`}
-      style={{ aspectRatio: aspect, backgroundColor: (videoColors as Record<string, string>)[video], ...style }}
+      style={{ aspectRatio: aspect, backgroundColor: info(video)?.color || undefined, ...style }}
     >
       {/* Poster as a cover-fitted image behind the video: browsers (Safari
           especially) don't stretch the native poster, which left black bars. */}

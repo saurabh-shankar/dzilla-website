@@ -46,7 +46,7 @@ docs/handoff/       original handoff: spec README, content JSON, HTML references
 All videos are served from the site itself — no Google Drive embeds. Files live in `public/videos/<name>.mp4` with a poster at `public/videos/posters/<name>.jpg`; content refers to them by `<name>` (e.g. `video: "nilf"`).
 
 - `<Video>` (`src/components/ui/Video.tsx`) fills the design's aspect-ratio box. It plays **muted and looped only while on screen** and downloads nothing until it's near the viewport. A sound button (top-right) unmutes it and shows the native controls; only one video has sound at a time. Under reduced motion nothing autoplays.
-- **Adding or replacing a video:** run `scripts/encode-video.sh <source.mp4> <name>` (needs ffmpeg), then reference `<name>` in `src/content/`. Then run `scripts/video-colors.sh` so the new video gets its placeholder colour (shown before its poster loads). Films are encoded to ≤1080p and capped under ~90MB (GitHub's limit is 100MB per file); vertical reels to 720×1280. Use a new name when replacing a file — videos are cached for 30 days (`netlify.toml`).
+- **Adding or replacing a video:** run `scripts/encode-video.sh <source.mp4> <name>` (needs ffmpeg), then reference `<name>` in `src/content/`. Then run `scripts/video-manifest.sh`: it gives each file a content fingerprint for its URL (so replaced files are never served stale from cache) and a placeholder colour shown before the poster loads. Films are encoded to ≤1080p and capped under ~90MB (GitHub's limit is 100MB per file); vertical reels to 720×1280. Use a new name when replacing a file — videos are cached for 30 days (`netlify.toml`).
 
 ## SEO
 
