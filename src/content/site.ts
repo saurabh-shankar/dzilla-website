@@ -38,7 +38,7 @@ export const telHref = (phone: string) => `tel:${phone.replace(/\s+/g, "")}`;
 export const mailHref = (email: string = site.contact.email) => `mailto:${email}`;
 
 export const hero = {
-  sub: "Strategy, film, CGI and social under one roof — for brands and leaders who would rather be remembered than merely seen.",
+  sub: "We sell content as a service. Helping founders and brands reduce their marketing budget without compromising on growth.",
 };
 
 export const whatWeDo = {

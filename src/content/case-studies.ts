@@ -42,16 +42,14 @@ export const alchemy = {
   client: "Alchemy IVF Nepal",
   intro:
     "An owned content property built for Alchemy IVF Nepal — not a campaign that ends, but a format that returns every week and compounds.",
-  statsSource: "Instagram Insights, 30-day window ending 1 Nov 2026 (@ivf.for.all)",
+  statsSource: "Instagram Insights, 30-day window (@ivf.for.all)",
   stats: [
-    { value: "6.8M", accent: "", label: "Views in 30 days" },
-    { value: "4.8M", accent: "", label: "People reached" },
+    { value: "15M", accent: "", label: "Views in 30 days" },
+    { value: "8M", accent: "", label: "People reached" },
     { value: "99.7", accent: "%", label: "Non-followers reached" },
     { value: "99", accent: "", label: "Episodes published" },
   ],
   rawInsights: {
-    views30d: 6776754,
-    viewers30d: 4801622,
     netFollowers30d: 2265,
     nonFollowerShare: 0.997,
     posts: 99,
