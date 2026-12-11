@@ -11,9 +11,9 @@ export const posterSrc = (name: string) => `/videos/posters/${name}.jpg`;
 const SOUND_EVENT = "dz:video-sound";
 
 /*
- * Playback budget. Decoding many videos at once makes scrolling stutter,
- * especially on phones, so only the most visible few autoplay; the rest
- * hold their poster frame until they are among the most visible.
+ * Playback: every on-screen video autoplays muted on a loop; off-screen ones
+ * pause. Starts wait for scrolling to settle (START_DELAY_MS) so flinging
+ * past reels doesn't spin decoders up and down mid-scroll.
  */
 type Entry = { v: HTMLVideoElement; ratio: number; manual: () => boolean; startTimer?: number };
 /** A video must stay among the most visible this long before it starts, so
@@ -21,15 +21,13 @@ type Entry = { v: HTMLVideoElement; ratio: number; manual: () => boolean; startT
 const START_DELAY_MS = 300;
 const entries = new Set<Entry>();
 let scheduled = false;
-const maxPlaying = () => (window.matchMedia("(pointer: coarse)").matches ? 2 : 3);
+
 
 function applyBudget() {
   scheduled = false;
-  const ranked = [...entries]
-    .filter((e) => e.ratio >= 0.25 && !e.manual())
-    .sort((a, b) => b.ratio - a.ratio)
-    .slice(0, maxPlaying());
-  const allowed = new Set(ranked);
+  // Every video that is on screen plays (muted, looping, like a reel);
+  // off-screen videos pause so they cost nothing while scrolled away.
+  const allowed = new Set([...entries].filter((e) => e.ratio >= 0.25 && !e.manual()));
   for (const e of entries) {
     if (e.manual()) {
       if (e.ratio === 0 && !e.v.paused) e.v.pause(); // sound-on video scrolled away
