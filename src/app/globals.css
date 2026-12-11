@@ -309,4 +309,11 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+  /* The logo and reel strips keep their slow, steady drift even with
+     "Reduce motion" on (many phones enable it in battery saver), otherwise
+     they freeze. Every other animation still respects the setting. */
+  .dz-marquee {
+    animation-duration: var(--marquee-duration, 60s) !important;
+    animation-iteration-count: infinite !important;
+  }
 }
