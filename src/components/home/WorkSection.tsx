@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { InfiniteRail } from "@/components/ui/InfiniteRail";
 import { Video } from "@/components/ui/Video";
 import { alchemyRail, workItems, type WorkItem } from "@/content/work";
 
@@ -90,27 +91,28 @@ function TrioTile({ item }: { item: WorkItem }) {
 
 /** Full-bleed Alchemy IVF marquee — pauses on hover. */
 function AlchemyRail() {
-  const loop = [...alchemyRail.videos, ...alchemyRail.videos];
   return (
     <section
       aria-label="Alchemy IVF — ivf.for.all reels"
-      className="group/rail ml-[calc(50%-50vw)] mr-[calc(50%-50vw)] w-screen overflow-hidden py-1"
+      className="ml-[calc(50%-50vw)] mr-[calc(50%-50vw)] w-screen overflow-hidden"
     >
-      <div
-        className="dz-marquee gap-[clamp(12px,1.4vw,22px)] px-[clamp(12px,1.4vw,22px)] group-hover/rail:[animation-play-state:paused]"
-        style={{ ["--marquee-duration" as string]: "60s" }}
-      >
-        {loop.map((id, i) => (
+      <InfiniteRail
+        label="Alchemy IVF reels — scroll sideways"
+        seconds={60}
+        direction="left"
+        className="py-1"
+        trackClassName="gap-[clamp(12px,1.4vw,22px)] px-[clamp(6px,0.7vw,11px)]"
+        items={alchemyRail.videos.map((id, i) => (
           <Video
-            key={`${id}-${i}`}
+            key={id}
             video={id}
-            title={`Alchemy IVF reel ${(i % alchemyRail.videos.length) + 1}`}
+            title={`Alchemy IVF reel ${i + 1}`}
             aspect="9/16"
             soundToggle={false}
             className="flex-none rounded-card w-[clamp(180px,16vw,268px)]"
           />
         ))}
-      </div>
+      />
       <Caption
         tag={alchemyRail.tag}
         title={alchemyRail.title}

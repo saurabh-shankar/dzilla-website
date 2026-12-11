@@ -46,11 +46,6 @@
   from { transform: translateX(0); }
   to { transform: translateX(-50%); }
 }
-/* Alchemy IVF case-study reference: left → right. */
-@keyframes dz-marquee-rev {
-  from { transform: translate3d(-50%, 0, 0); }
-  to { transform: translate3d(0, 0, 0); }
-}
 @keyframes dz-menu-in {
   from { opacity: 0; transform: translateY(-10px) scale(0.97); filter: blur(6px); }
   to { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
@@ -288,6 +283,27 @@
     width: max-content;
     animation: var(--marquee-name, dz-marquee) var(--marquee-duration, 60s) linear infinite;
   }
+  /* <InfiniteRail />: horizontally scrollable endless strip (scrollbar hidden). */
+  .dz-rail {
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
+    scroll-behavior: auto;
+    cursor: grab;
+    outline: none;
+  }
+  .dz-rail::-webkit-scrollbar {
+    display: none;
+  }
+  .dz-rail.is-dragging {
+    cursor: grabbing;
+    user-select: none;
+  }
+  .dz-rail.is-dragging video {
+    pointer-events: none;
+  }
+
   /* Set by <Interactions /> while the marquee is off-screen. */
   .dz-marquee.dz-offscreen {
     animation-play-state: paused;

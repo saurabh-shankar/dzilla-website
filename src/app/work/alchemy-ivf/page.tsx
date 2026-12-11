@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { PageShell } from "@/components/layout/PageShell";
+import { InfiniteRail } from "@/components/ui/InfiniteRail";
 import { Video } from "@/components/ui/Video";
 import { JsonLd } from "@/components/ui/JsonLd";
 import { CaseCta, CaseHero, CaseSection, Closing, DidHelped, NumberedHeading, TwoCol } from "@/components/case/CaseParts";
@@ -16,7 +17,6 @@ export const metadata: Metadata = pageMetadata({
 });
 
 export default function AlchemyCaseStudy() {
-  const loop = [...alchemy.reels, ...alchemy.reels];
   return (
     <PageShell header="case" footer={false}>
       <JsonLd
@@ -53,23 +53,23 @@ export default function AlchemyCaseStudy() {
       </section>
 
       <section className="pb-[clamp(48px,6vw,96px)]" aria-label="The series">
-        <div className="group/rail relative overflow-hidden py-1">
-          <div
-            className="dz-marquee gap-[clamp(12px,1.4vw,22px)] px-[clamp(12px,1.4vw,22px)] group-hover/rail:[animation-play-state:paused]"
-            style={{ ["--marquee-duration" as string]: "52s", ["--marquee-name" as string]: "dz-marquee-rev" }}
-          >
-            {loop.map((r, i) => (
-              <Video
-                key={`${r.id}-${i}`}
-                video={r.id}
-                title={`ivf.for.all reel ${(i % alchemy.reels.length) + 1}`}
-                aspect="9/16"
-                soundToggle={false}
-                className="w-[clamp(150px,16vw,268px)] flex-none rounded-card"
-              />
-            ))}
-          </div>
-        </div>
+        <InfiniteRail
+          label="ivf.for.all reels — scroll sideways"
+          seconds={52}
+          direction="right"
+          className="py-1"
+          trackClassName="gap-[clamp(12px,1.4vw,22px)] px-[clamp(6px,0.7vw,11px)]"
+          items={alchemy.reels.map((r, i) => (
+            <Video
+              key={r.id}
+              video={r.id}
+              title={`ivf.for.all reel ${i + 1}`}
+              aspect="9/16"
+              soundToggle={false}
+              className="w-[clamp(150px,16vw,268px)] flex-none rounded-card"
+            />
+          ))}
+        />
         <p className="mx-[var(--gutter)] mb-0 mt-[clamp(16px,2vw,24px)] text-[13px] tracking-[0.12em] text-faint">THE SERIES — SCROLLING</p>
       </section>
 
