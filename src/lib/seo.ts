@@ -63,13 +63,11 @@ export function organizationJsonLd() {
     description: site.description,
     email: site.contact.email,
     telephone: telHref(site.contact.phonePrimary).replace("tel:", ""),
-    address: {
-      "@type": "PostalAddress",
-      addressLocality: "Gurgaon",
-      addressRegion: "Haryana",
-      addressCountry: "IN",
-    },
-    areaServed: { "@type": "Country", name: "India" },
+    address: { "@type": "PostalAddress", addressCountry: "IN" },
+    areaServed: [
+      ...site.contact.locations.map((name) => ({ "@type": "City", name })),
+      { "@type": "Country", name: "India" },
+    ],
     contactPoint: [site.contact.phonePrimary, site.contact.phoneSecondary].map((p) => ({
       "@type": "ContactPoint",
       telephone: telHref(p).replace("tel:", ""),

@@ -64,8 +64,8 @@ export default function ContactPage() {
               <div className="mt-3 text-[15px] text-muted">Tap to call →</div>
             </div>
             <div className={card}>
-              <div className="eyebrow mb-3.5 text-meta">STUDIO</div>
-              <p className="mb-2.5 mt-0 text-[17px] leading-[1.6] text-ink">{site.contact.studio}</p>
+              <div className="eyebrow mb-3.5 text-meta">FIND US HERE</div>
+              <p className="mb-2.5 mt-0 text-[17px] leading-[1.6] text-ink">{site.contact.locations.join(" · ")}</p>
               <p className="m-0 text-[15px] leading-[1.6] text-muted">{site.contact.hours}</p>
             </div>
           </div>

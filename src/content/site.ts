@@ -23,7 +23,8 @@ export const site = {
     email: "info@zillabiz.com",
     phonePrimary: "+91 77669 38518",
     phoneSecondary: "+91 90651 00482",
-    studio: "Gurgaon, Haryana",
+    /** Shown on the contact page under "Find us here". */
+    locations: ["Bangalore", "Mumbai", "Delhi NCR", "Patna"],
     hours: "Mon–Sat, 10am–7pm IST",
   },
   /** Social profiles (footer + Organization JSON-LD `sameAs`). Only these two — per Handoff 2. */
